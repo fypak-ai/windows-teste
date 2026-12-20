@@ -1,0 +1,46 @@
+name: Windows proof screenshot
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Windows desktop and screenshot
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, OSArchitecture
+          "hostname=$env:COMPUTERNAME runner=$env:RUNNER_OS arch=$env:RUNNER_ARCH image=$env:ImageOS"
+          # Visible PowerShell window with system info
+          Start-Process powershell.exe -WindowStyle Maximized -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-File',"$PWD\scripts\proof.ps1"
+          Start-Sleep -Seconds 6
+          # winver dialog in foreground: unmistakable Windows proof
+          Start-Process winver.exe
+          Start-Sleep -Seconds 4
+          # Move winver dialog to the right so PowerShell info stays readable
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public class WinMove {
+            [DllImport("user32.dll")] public static extern IntPtr FindWindow(string c, string t);
+            [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int ht, bool r);
+          }
+          '@
+          $h = [WinMove]::FindWindow($null, 'About Windows')
+          if ($h -ne [IntPtr]::Zero) { [WinMove]::MoveWindow($h, 545, 55, 460, 430, $true) | Out-Null }
+          Start-Sleep -Seconds 2
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(3, 400)
+          Start-Sleep -Seconds 2
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          "screen=$($bounds.Width)x$($bounds.Height)"
+          $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+          $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+          $gfx.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bmp.Save("$PWD\windows-proof.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          "screenshot_bytes=$((Get-Item windows-proof.png).Length)"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-proof
+          path: windows-proof.png

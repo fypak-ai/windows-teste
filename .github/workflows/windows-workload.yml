@@ -1,0 +1,57 @@
+name: Windows workload
+on:
+  workflow_dispatch:
+    inputs:
+      tool_url:
+        description: Official portable ZIP URL to download and extract
+        required: false
+        default: ""
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runner specs
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, OSArchitecture
+          "runner=$env:RUNNER_OS arch=$env:RUNNER_ARCH image=$env:ImageOS"
+          Get-CimInstance Win32_ComputerSystem | Format-List NumberOfLogicalProcessors, TotalPhysicalMemory
+          Get-PSDrive C, D -ErrorAction SilentlyContinue | Format-Table Name, Used, Free
+      - name: Download and extract portable tool
+        if: inputs.tool_url != ''
+        shell: pwsh
+        run: |
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          Invoke-WebRequest -Uri "${{ inputs.tool_url }}" -OutFile tool.zip
+          "download_bytes=$((Get-Item tool.zip).Length) download_seconds=$([math]::Round($sw.Elapsed.TotalSeconds,1))"
+          $sw.Restart()
+          7z x tool.zip -otool -y | Out-Null
+          "extract_seconds=$([math]::Round($sw.Elapsed.TotalSeconds,1))"
+          Get-ChildItem tool | Select-Object Name
+      - name: Headless smoke test (adapt to your tool)
+        shell: pwsh
+        run: |
+          # Example only: replace with your tool's CLI, bound it with a timeout,
+          # and assert on exit code / expected output.
+          "smoke: ok" | Tee-Object smoke.log
+      - name: Desktop screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          # Park the mouse in a corner so no hover tooltip is captured.
+          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(5, 5)
+          Start-Sleep -Seconds 2
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+          $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+          $gfx.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bmp.Save("$PWD\desktop.png", [System.Drawing.Imaging.ImageFormat]::Png)
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-workload-output
+          path: |
+            smoke.log
+            desktop.png
