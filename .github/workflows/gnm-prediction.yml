@@ -35,8 +35,10 @@ jobs:
       - name: Cache dos modelos GNM
         uses: actions/cache@v4
         with:
-          path: ~/.cache/gnm
-          key: gnm-v4-modelos-v1
+          path: |
+            ~/.cache/gnm/models
+            ~/.cache/gnm/prediction/v4_0/landmarks
+          key: gnm-v4-modelos-leves-v2
 
       - name: Clonar google/gnm e instalar dependencias minimas
         run: |
