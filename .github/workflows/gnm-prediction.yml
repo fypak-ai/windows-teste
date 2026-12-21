@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-gnm.txt
 
       - name: Cache dos modelos GNM
         uses: actions/cache@v4
@@ -39,8 +41,7 @@ jobs:
       - name: Clonar google/gnm e instalar dependencias minimas
         run: |
           git clone --depth 1 https://github.com/google/gnm.git gnm-repo
-          python -m pip install --upgrade pip
-          pip install numpy absl-py etils jaxtyping immutabledict typing_extensions trimesh pillow ai-edge-litert scipy "typeguard==2.13.3" opencv-python-headless
+          pip install -q -r requirements-gnm.txt
           cp predicao_gmr.py gnm-repo/
 
       - name: Rodar GNM Prediction (GLR + GMR + malha)

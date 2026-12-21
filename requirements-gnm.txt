@@ -1,0 +1,12 @@
+numpy
+absl-py
+etils
+jaxtyping
+immutabledict
+typing_extensions
+trimesh
+pillow
+ai-edge-litert
+scipy
+typeguard==2.13.3
+opencv-python-headless
