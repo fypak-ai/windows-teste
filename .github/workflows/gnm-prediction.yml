@@ -1,10 +1,10 @@
-name: GNM Prediction (imagem de exemplo)
+name: GNM Prediction (imagem de exemplo ou enviada)
 
 on:
   workflow_dispatch:
     inputs:
       imagem:
-        description: "Imagem de exemplo do repo google/gnm"
+        description: "Imagem de exemplo do repo google/gnm (ignorada se enviar imagem_base64)"
         required: true
         default: "single_image/image_01.jpg"
         type: choice
@@ -13,6 +13,11 @@ on:
           - single_image/image_02.jpg
           - single_image/image_03.jpg
           - single_image/image_04.jpg
+      imagem_base64:
+        description: "Imagem enviada pelo espaco GNM, JPEG em base64 (opcional)"
+        required: false
+        default: ""
+        type: string
 
 jobs:
   gmr:
@@ -40,9 +45,20 @@ jobs:
 
       - name: Rodar GNM Prediction (GLR + GMR + malha)
         working-directory: gnm-repo
+        env:
+          IMAGEM_EXEMPLO: ${{ inputs.imagem }}
+          IMAGEM_BASE64: ${{ inputs.imagem_base64 }}
         run: |
           free -h
-          python predicao_gmr.py "gnm/prediction/fitter/sample_data/${{ inputs.imagem }}" cabeca_reconstruida
+          if [ -n "$IMAGEM_BASE64" ]; then
+            printf '%s' "$IMAGEM_BASE64" | base64 -d > entrada.jpg
+            ENTRADA="entrada.jpg"
+            echo "usando imagem enviada pelo espaco ($(stat -c%s entrada.jpg) bytes)"
+          else
+            ENTRADA="gnm/prediction/fitter/sample_data/$IMAGEM_EXEMPLO"
+            echo "usando imagem de exemplo $ENTRADA"
+          fi
+          python predicao_gmr.py "$ENTRADA" cabeca_reconstruida
           ls -lh cabeca_reconstruida*
 
       - name: Subir resultado
