@@ -1,0 +1,58 @@
+name: GNM Prediction (imagem de exemplo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      imagem:
+        description: "Imagem de exemplo do repo google/gnm"
+        required: true
+        default: "single_image/image_01.jpg"
+        type: choice
+        options:
+          - single_image/image_01.jpg
+          - single_image/image_02.jpg
+          - single_image/image_03.jpg
+          - single_image/image_04.jpg
+
+jobs:
+  gmr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache dos modelos GNM
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/gnm
+          key: gnm-v4-modelos-v1
+
+      - name: Clonar google/gnm e instalar dependencias minimas
+        run: |
+          git clone --depth 1 https://github.com/google/gnm.git gnm-repo
+          python -m pip install --upgrade pip
+          pip install numpy absl-py etils jaxtyping immutabledict typing_extensions trimesh pillow ai-edge-litert scipy "typeguard==2.13.3" opencv-python-headless
+          cp predicao_gmr.py gnm-repo/
+
+      - name: Rodar GNM Prediction (GLR + GMR + malha)
+        working-directory: gnm-repo
+        run: |
+          free -h
+          python predicao_gmr.py "gnm/prediction/fitter/sample_data/${{ inputs.imagem }}" cabeca_reconstruida
+          ls -lh cabeca_reconstruida*
+
+      - name: Subir resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: cabeca-reconstruida
+          path: |
+            gnm-repo/cabeca_reconstruida.png
+            gnm-repo/cabeca_reconstruida.obj
+            gnm-repo/cabeca_reconstruida.glb
+            gnm-repo/cabeca_reconstruida_neutra.obj
+            gnm-repo/cabeca_reconstruida_neutra.glb
+            gnm-repo/cabeca_reconstruida_parametros.npz
