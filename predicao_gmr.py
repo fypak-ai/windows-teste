@@ -40,7 +40,7 @@ imagem_path = sys.argv[1] if len(sys.argv) > 1 else (
     "gnm/prediction/fitter/sample_data/single_image/image_01.jpg"
 )
 prefixo = sys.argv[2] if len(sys.argv) > 2 else "cabeca_reconstruida"
-FITTER_STEPS = int(os.environ.get("GNM_FITTER_STEPS", "2000"))
+FITTER_STEPS = int(os.environ.get("GNM_FITTER_STEPS", "1000"))
 
 # O from_remote do GNM Head aponta pra huggingface.co/google/gnm-4 (401);
 # os pesos públicos são google/gnm-v4. Garante o arquivo no cache antes.
