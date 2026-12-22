@@ -46,7 +46,7 @@ jobs:
           pip install -q -r requirements-gnm.txt
           cp predicao_gmr.py gnm-repo/
 
-      - name: Rodar GNM Prediction (GLR + GMR + malha)
+      - name: Rodar GNM Prediction (GLR + GMR + Fitter + malha)
         working-directory: gnm-repo
         env:
           IMAGEM_EXEMPLO: ${{ inputs.imagem }}
@@ -75,3 +75,6 @@ jobs:
             gnm-repo/cabeca_reconstruida_neutra.obj
             gnm-repo/cabeca_reconstruida_neutra.glb
             gnm-repo/cabeca_reconstruida_parametros.npz
+            gnm-repo/cabeca_reconstruida_foto.jpg
+            gnm-repo/cabeca_reconstruida_info.json
+            gnm-repo/cabeca_reconstruida_antes.png

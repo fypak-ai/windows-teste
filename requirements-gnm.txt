@@ -10,3 +10,7 @@ ai-edge-litert
 scipy
 typeguard==2.13.3
 opencv-python-headless
+jax
+optax>=0.2.4
+chex
+einops
