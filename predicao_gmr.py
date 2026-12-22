@@ -74,13 +74,16 @@ foto_usada = foto_original
 recortou = False
 box_w, box_h = float(box.size[0]), float(box.size[1])
 if box_w < 0.5 * width:
-    lado = min(max(width, height), max(box_w, box_h) * 2.4)
+    # Retangulo ao redor do rosto (largura x1.9, altura x1.45): zoom de
+    # verdade no rosto, sem virar o quadro inteiro quando ele e pequeno.
+    rec_w = min(width, box_w * 1.9)
+    rec_h = min(height, box_h * 1.45)
     cx = float(box.top_left[0]) + box_w / 2
     cy = float(box.top_left[1]) + box_h / 2
-    x0 = int(min(max(cx - lado / 2, 0), max(width - lado, 0)))
-    y0 = int(min(max(cy - lado / 2, 0), max(height - lado, 0)))
+    x0 = int(min(max(cx - rec_w / 2, 0), max(width - rec_w, 0)))
+    y0 = int(min(max(cy - rec_h / 2, 0), max(height - rec_h, 0)))
     foto_usada = foto_original.crop(
-        (x0, y0, int(min(x0 + lado, width)), int(min(y0 + lado, height)))
+        (x0, y0, int(min(x0 + rec_w, width)), int(min(y0 + rec_h, height)))
     )
     recortou = True
     print(f"rosto pequeno no quadro: recorte {foto_usada.width}x"
